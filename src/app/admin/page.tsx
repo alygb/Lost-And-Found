@@ -57,24 +57,12 @@ type Claim = {
   found_user: ClaimUser;
 };
 type Tab = "overview" | "claims" | "lost" | "found" | "users" | "flagged" | "messages";
-type UserActionKind = "promote" | "demote" | "ban" | "unban";
+type UserActionKind = "demote" | "ban" | "unban";
 
 const USER_ACTION_META: Record<
   UserActionKind,
   { tone: "rose" | "amber" | "emerald" | "slate"; icon: typeof Ban; title: string; confirm: string; description: string; points: string[] }
 > = {
-  promote: {
-    tone: "amber",
-    icon: ShieldCheck,
-    title: "Make this user an admin?",
-    confirm: "Yes, make admin",
-    description: "They will get full access to the admin panel.",
-    points: [
-      "Can verify claims and manage lost & found items",
-      "Can read and reply to every user's private messages",
-      "Can ban regular users",
-    ],
-  },
   demote: {
     tone: "slate",
     icon: UserCheck,
@@ -303,11 +291,11 @@ export default function AdminPage() {
     else setFoundItems(upd);
   };
 
-  const setRole = async (userId: string, role: "admin" | "student") => {
-    const { error } = await supabase.rpc("update_user_role", { target_user_id: userId, new_role: role });
+  const removeAdmin = async (userId: string) => {
+    const { error } = await supabase.rpc("update_user_role", { target_user_id: userId, new_role: "student" });
     if (error) return setToast({ ok: false, text: "Error: " + error.message });
-    setUsers((u) => u.map((x) => (x.id === userId ? { ...x, role } : x)));
-    setToast({ ok: true, text: role === "admin" ? "User promoted to admin." : "Admin changed to a regular user." });
+    setUsers((u) => u.map((x) => (x.id === userId ? { ...x, role: "student" } : x)));
+    setToast({ ok: true, text: "Admin changed to a regular user." });
   };
 
   const setBan = async (userId: string, ban: boolean) => {
@@ -323,8 +311,7 @@ export default function AdminPage() {
     if (!userAction || userActionBusy) return;
     const { kind, user } = userAction;
     setUserActionBusy(true);
-    if (kind === "promote") await setRole(user.id, "admin");
-    else if (kind === "demote") await setRole(user.id, "student");
+    if (kind === "demote") await removeAdmin(user.id);
     else await setBan(user.id, kind === "ban");
     setUserActionBusy(false);
     setUserAction(null);
@@ -1086,9 +1073,7 @@ export default function AdminPage() {
                             )}
                             {canManageUser(u) && (
                               <>
-                                {u.role !== "admin" ? (
-                                  <IconBtn onClick={() => setUserAction({ kind: "promote", user: u })} title="Make admin" tone="amber"><ShieldCheck className="h-4 w-4" /></IconBtn>
-                                ) : (
+                                {u.role === "admin" && (
                                   <IconBtn onClick={() => setUserAction({ kind: "demote", user: u })} title="Make regular user" tone="slate"><UserCheck className="h-4 w-4" /></IconBtn>
                                 )}
                                 {!u.is_banned ? (
@@ -1137,7 +1122,7 @@ export default function AdminPage() {
         </main>
       </div>
 
-      {/* User action confirmation (ban / unban / make admin / demote) */}
+      {/* User action confirmation (ban / unban / demote) */}
       {userAction && (() => {
         const meta = USER_ACTION_META[userAction.kind];
         const Icon = meta.icon;
