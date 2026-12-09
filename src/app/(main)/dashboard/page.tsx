@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { CountUp } from "@/components/ui/Reveal";
+import HandoverQr from "@/components/item/HandoverQr";
 import { AI_IMAGE_THRESHOLD, detectAiImage } from "@/lib/aiClient";
 import AiImageDialog, { AiTag, type AiDecision } from "@/components/report/AiImageDialog";
 import {
@@ -39,6 +40,7 @@ type Claim = {
   match_score: number;
   created_at: string;
   admin_notes?: string | null;
+  handed_over_at?: string | null;
   lost_item: ClaimItem;
   found_item: ClaimItem;
 };
@@ -117,7 +119,7 @@ export default function DashboardPage() {
       // Claims where the user is the OWNER (lost item)
       supabase.from("matches").select(CLAIM_SELECT).eq("lost_user_id", user.id).order("created_at", { ascending: false }),
       // Approved claims where the user is the FINDER — they must hand the item to the admin office
-      supabase.from("matches").select(CLAIM_SELECT).eq("found_user_id", user.id).eq("status", "approved").order("created_at", { ascending: false }),
+      supabase.from("matches").select(CLAIM_SELECT).eq("found_user_id", user.id).eq("status", "approved").is("handed_over_at", null).order("created_at", { ascending: false }),
     ]);
     return {
       name: profile.data?.full_name || "",
@@ -518,7 +520,8 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 {claims.map((claim, i) => {
                   const meta = CLAIM_META[claim.status] || { label: claim.status, style: "bg-slate-100 text-slate-700", icon: Clock };
-                  const step = claim.status === "approved" ? 2 : claim.status === "rejected" ? -1 : 1;
+                  const returned = !!claim.handed_over_at;
+                  const step = returned ? 3 : claim.status === "approved" ? 2 : claim.status === "rejected" ? -1 : 1;
                   return (
                     <div
                       key={claim.id}
@@ -573,13 +576,22 @@ export default function DashboardPage() {
                         </div>
                       )}
 
-                      {claim.status === "approved" && (
+                      {returned && (
+                        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm">
+                          <p className="font-bold text-emerald-800">Item returned 🎉</p>
+                          <p className="mt-1 text-emerald-700">
+                            Handed over to you on {new Date(claim.handed_over_at!).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.
+                          </p>
+                        </div>
+                      )}
+                      {claim.status === "approved" && !returned && (
                         <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm">
                           <p className="font-bold text-emerald-800">Next step: collect your item</p>
                           <p className="mt-1 text-emerald-700">
                             Visit the <strong>Admin Office</strong> and bring your <strong>CNIC or another photo ID</strong>.
                           </p>
                           <p className="mt-2 text-xs font-semibold text-orange-600">Do not contact the finder directly. The admin handles the handover.</p>
+                          <HandoverQr matchId={claim.id} itemName={claim.lost_item?.item_name} />
                         </div>
                       )}
                       {claim.status === "rejected" && (

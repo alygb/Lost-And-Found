@@ -286,20 +286,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const sidebar = (mobile: boolean) => (
-    <div className="flex h-full w-64 flex-col bg-sidebar text-slate-300">
+    <div className="flex h-full w-64 flex-col border-r border-blue-100 bg-gradient-to-b from-blue-50 via-indigo-50/60 to-blue-50 text-slate-600">
       {/* Logo */}
-      <div className="flex h-16 items-center justify-between border-b border-white/5 px-5">
+      <div className="flex h-16 items-center justify-between border-b border-blue-100 px-5">
         <Link href="/" onClick={closeMenus} className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-glow">
             <Compass className="h-5 w-5" />
           </span>
-          <span className="whitespace-nowrap text-[15px] font-extrabold tracking-tight text-white">
-            AJK <span className="text-blue-400">Lost &amp; Found</span>
+          <span className="whitespace-nowrap text-[15px] font-extrabold tracking-tight text-slate-900">
+            AJK <span className="text-brand">Lost &amp; Found</span>
           </span>
         </Link>
         <button
           onClick={() => (mobile ? setMobileOpen(false) : writeCollapsed(true))}
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/80 hover:text-slate-700"
           aria-label="Close sidebar"
           title="Hide sidebar"
         >
@@ -323,7 +323,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 py-4">
         {NAV.map((group) => (
           <div key={group.section} className="mb-5">
-            <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-widest text-slate-500">{group.section}</p>
+            <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-widest text-indigo-400">{group.section}</p>
             <ul className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon;
@@ -336,11 +336,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       href={href}
                       onClick={closeMenus}
                       className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                        active ? "bg-white/10 text-white" : "text-slate-400 hover:translate-x-0.5 hover:bg-sidebar-hover hover:text-white"
+                        active ? "bg-white text-brand shadow-sm ring-1 ring-blue-100" : "text-slate-600 hover:translate-x-0.5 hover:bg-white/70 hover:text-slate-900"
                       }`}
                     >
-                      {active && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-blue-400" />}
-                      <Icon className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? "text-blue-400" : ""}`} />
+                      {active && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-brand" />}
+                      <Icon className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? "text-brand" : "text-slate-400 group-hover:text-brand"}`} />
                       <span className="flex-1 whitespace-nowrap">{item.label}</span>
                       {badge > 0 && (
                         <span className="animate-pulse-ring flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
@@ -358,7 +358,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {isAdmin && (
           <Link
             href="/admin"
-            className="flex items-center gap-3 rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-2.5 text-sm font-semibold text-amber-300 transition hover:bg-amber-400/20"
+            className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-100"
           >
             <Shield className="h-[18px] w-[18px] shrink-0" />
             Admin panel
@@ -367,24 +367,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* Footer: user card or sign-in */}
-      <div className="border-t border-white/5 p-3">
+      <div className="border-t border-blue-100 p-3">
         {user ? (
-          <div className="flex items-center gap-3 rounded-xl p-2">
+          <div className="flex items-center gap-3 rounded-xl bg-white/80 p-2 shadow-sm ring-1 ring-blue-100">
             <Avatar profile={profile} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-white">{profile?.full_name || "Your account"}</p>
+              <p className="truncate text-sm font-bold text-slate-900">{profile?.full_name || "Your account"}</p>
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
-            <button onClick={logout} className="rounded-lg p-2 text-slate-500 transition hover:bg-red-500/15 hover:text-red-400" title="Sign out" aria-label="Sign out">
+            <button onClick={logout} className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-500" title="Sign out" aria-label="Sign out">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         ) : (
           <div className="grid gap-2">
-            <Link href="/login" onClick={closeMenus} className="flex items-center justify-center gap-2 rounded-xl border border-white/10 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+            <Link href="/login" onClick={closeMenus} className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white/70 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white">
               <LogIn className="h-4 w-4" /> Sign in
             </Link>
-            <Link href="/register" onClick={closeMenus} className="flex items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-bold text-sidebar transition hover:bg-blue-50">
+            <Link href="/register" onClick={closeMenus} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110">
               <UserPlus className="h-4 w-4" /> Create account
             </Link>
           </div>

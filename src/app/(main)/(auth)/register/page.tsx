@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Lock, Mail, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { validateEmail, validateFullName, validatePassword } from "@/lib/validation";
-import AuthShell, { Divider, Field, FormAlert, GoogleButton, SubmitButton } from "@/components/auth/AuthShell";
+import AuthShell, { authLink, Divider, Field, FormAlert, GoogleButton, SubmitButton } from "@/components/auth/AuthShell";
 
 const friendly = (msg: string) => {
   const m = msg.toLowerCase();
@@ -28,8 +28,8 @@ function strength(pw: string) {
   return {
     score,
     label: ["Too weak", "Weak", "Fair", "Good", "Strong"][score],
-    color: ["bg-rose-500", "bg-rose-500", "bg-amber-500", "bg-blue-500", "bg-emerald-500"][score],
-    text: ["text-rose-600", "text-rose-600", "text-amber-600", "text-blue-600", "text-emerald-600"][score],
+    color: ["bg-rose-500", "bg-rose-500", "bg-amber-500", "bg-sky-500", "bg-emerald-500"][score],
+    text: ["text-rose-600", "text-rose-600", "text-amber-600", "text-sky-600", "text-emerald-600"][score],
   };
 }
 
@@ -115,7 +115,7 @@ export default function RegisterPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-bold text-brand hover:underline">
+          <Link href="/login" className={authLink}>
             Sign in
           </Link>
         </>
@@ -209,7 +209,7 @@ export default function RegisterPage() {
         <SubmitButton loading={loading} loadingText="Creating account…">
           Create account <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </SubmitButton>
-        <p className="text-center text-xs text-slate-400">Your email and phone number are never shown publicly.</p>
+        <p className="text-center text-xs text-slate-500">Your email and phone number are never shown publicly.</p>
       </form>
     </AuthShell>
   );

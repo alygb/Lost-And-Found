@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Lock, Mail, Send } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { validateEmail } from "@/lib/validation";
-import AuthShell, { Divider, Field, FormAlert, GoogleButton, SubmitButton } from "@/components/auth/AuthShell";
+import AuthShell, { authLink, Divider, Field, FormAlert, GoogleButton, SubmitButton } from "@/components/auth/AuthShell";
 
 /** Supabase error text → something a user understands. */
 const friendly = (msg: string) => {
@@ -96,7 +96,7 @@ export default function LoginPage() {
         title="Reset your password"
         subtitle="Enter your account email and we'll send you a link to choose a new password."
         footer={
-          <button onClick={() => switchMode("login")} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline">
+          <button onClick={() => switchMode("login")} className={`inline-flex items-center gap-1.5 ${authLink}`}>
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </button>
         }
@@ -133,7 +133,7 @@ export default function LoginPage() {
       footer={
         <>
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-bold text-brand hover:underline">
+          <Link href="/register" className={authLink}>
             Create one
           </Link>
         </>
@@ -169,7 +169,7 @@ export default function LoginPage() {
           onBlur={() => setTouched((t) => ({ ...t, password: true }))}
           error={show("password")}
           right={
-            <button type="button" onClick={() => switchMode("forgot")} className="text-xs font-semibold text-brand hover:underline">
+            <button type="button" onClick={() => switchMode("forgot")} className="text-xs font-semibold text-indigo-600 transition hover:text-indigo-700 hover:underline">
               Forgot password?
             </button>
           }

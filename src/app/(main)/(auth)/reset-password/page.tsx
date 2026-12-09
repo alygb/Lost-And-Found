@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { validatePassword } from "@/lib/validation";
-import AuthShell, { Field, FormAlert, SubmitButton } from "@/components/auth/AuthShell";
+import AuthShell, { authLink, Field, FormAlert, SubmitButton } from "@/components/auth/AuthShell";
 
 /** Landing page for the "reset password" email link. */
 export default function ResetPasswordPage() {
@@ -56,14 +56,14 @@ export default function ResetPasswordPage() {
       title={state === "done" ? "Password updated" : "Choose a new password"}
       subtitle={state === "done" ? "Taking you to your dashboard…" : "Pick a strong password you haven't used before."}
       footer={
-        <Link href="/login" className="font-semibold text-brand hover:underline">
+        <Link href="/login" className={authLink}>
           Back to sign in
         </Link>
       }
     >
       {state === "checking" && (
-        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand" /> Checking your reset link…
+        <div className="flex items-center gap-3 rounded-xl border border-white/80 bg-white/60 p-4 text-sm text-slate-600">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-500" /> Checking your reset link…
         </div>
       )}
 
@@ -74,7 +74,7 @@ export default function ResetPasswordPage() {
       )}
 
       {state === "done" && (
-        <div className="animate-scale-in flex flex-col items-center rounded-2xl bg-emerald-50 p-8 text-center">
+        <div className="animate-scale-in flex flex-col items-center rounded-2xl border border-emerald-200 bg-emerald-50/80 p-8 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white">
             <Check className="h-7 w-7" />
           </span>

@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { AiTag } from "@/components/report/AiImageDialog";
 import { Bot } from "lucide-react";
 import ItemComments from "@/components/item/ItemComments";
+import ItemQrPoster from "@/components/item/ItemQrPoster";
 import LocationMapView from "@/components/map/LocationMapView";
 import { isMapLocation } from "@/lib/mapLocation";
 import { useParams, useRouter } from "next/navigation";
@@ -234,6 +235,15 @@ export default function ItemDetailPage() {
                   {itemType === "lost" ? item.date_lost : item.date_found}
                 </p>
               </div>
+            </div>
+
+            <div>
+              <ItemQrPoster item={item} itemType={itemType} />
+              <p className="mt-2 text-xs text-gray-500">
+                {isOwner
+                  ? "Print a poster with a QR code for notice boards, or share it on WhatsApp."
+                  : "Help spread the word: share or print a poster for this item."}
+              </p>
             </div>
 
           </div>

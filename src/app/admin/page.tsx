@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown, ArrowRight, ArrowUp, Ban, CheckCircle2, ChevronDown, ChevronsLeft, Clock, Compass,
-  ExternalLink, Eye, Flag, Hand, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Package, Search,
+  ExternalLink, Eye, Flag, Hand, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Package, PackageCheck, ScanLine, Search,
   ShieldCheck, Star, Trash2, UserCheck, Users, X, XCircle,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -46,6 +46,7 @@ type Claim = {
   match_score: number;
   created_at: string;
   admin_notes: string | null;
+  handed_over_at?: string | null;
   lost_item_id: string;
   found_item_id: string;
   lost_user_id: string;
@@ -931,6 +932,11 @@ export default function AdminPage() {
                           <meta.icon className="h-3.5 w-3.5" /> {meta.label}
                         </span>
                         <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${scoreStyle}`}>{score}% match</span>
+                        {claim.handed_over_at && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
+                            <PackageCheck className="h-3.5 w-3.5" /> Handed over
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-slate-400">Submitted {new Date(claim.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
                     </div>
@@ -997,6 +1003,15 @@ export default function AdminPage() {
                             <Mail className="h-4 w-4" /> Email both users
                           </button>
                         </div>
+                      </div>
+                    ) : claim.status === "approved" && !claim.handed_over_at ? (
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-emerald-50/50 px-5 py-3">
+                        <p className="text-sm text-slate-600">
+                          Waiting for the owner to collect.{claim.admin_notes && <> <strong className="text-slate-800">Note:</strong> {claim.admin_notes}</>}
+                        </p>
+                        <Link href="/admin/handover" className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700">
+                          <ScanLine className="h-4 w-4" /> Verify handover
+                        </Link>
                       </div>
                     ) : (
                       claim.admin_notes && (
